@@ -28,5 +28,40 @@
     "id": 5, "symbol": "RWA", "name": "Real-world assets", "category": "real-world-assets-rwa", "divisor": 1e10,
     "question": "Will Wall Street keep moving on-chain?",
     "blurb": "Tokens that bring real things on-chain: treasuries, credit, real estate, gold."
+  },
+  {
+    "id": 6, "symbol": "DOGS", "name": "Dog coins", "category": "dog-themed-coins", "divisor": 1e9,
+    "question": "Are dogs still the top meme?",
+    "blurb": "DOGE, SHIB and every other dog-themed coin, added up."
+  },
+  {
+    "id": 7, "symbol": "CATS", "name": "Cat coins", "category": "cat-themed-coins", "divisor": 1e7,
+    "question": "Will cats finally beat the dogs?",
+    "blurb": "Every cat-themed coin on CoinGecko. Small, loud and fast."
+  },
+  {
+    "id": 8, "symbol": "FROGS", "name": "Frog coins", "category": "frog-themed-coins", "divisor": 1e8,
+    "question": "Can the frogs keep hopping?",
+    "blurb": "PEPE and the other frog-themed coins."
+  },
+  {
+    "id": 9, "symbol": "PUMP", "name": "Pump.fun coins", "category": "pump-fun", "divisor": 1e8,
+    "question": "Is pump.fun still printing?",
+    "blurb": "Coins launched on pump.fun, Solana's meme coin factory."
+  },
+  {
+    "id": 10, "symbol": "PREDICT", "name": "Prediction markets", "category": "prediction-markets", "divisor": 1e8,
+    "question": "Will prediction markets keep booming?",
+    "blurb": "Tokens of prediction market projects. Yes, a bet on betting."
+  },
+  {
+    "id": 11, "symbol": "PRIVACY", "name": "Privacy coins", "category": "privacy-coins", "divisor": 1e9,
+    "question": "Is privacy coming back in style?",
+    "blurb": "Coins built for private payments."
+  },
+  {
+    "id": 12, "symbol": "GAMING", "name": "Crypto gaming", "category": "gaming", "divisor": 1e8,
+    "question": "Will crypto gaming finally take off?",
+    "blurb": "Tokens of blockchain games and gaming platforms."
   }
 ]

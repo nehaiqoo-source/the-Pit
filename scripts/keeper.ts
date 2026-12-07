@@ -7,6 +7,7 @@
 import { BN, web3, markets, program, pdas, keeperKeypair, categoryMarketCaps, indexPrice, RPC_URL } from "./lib.ts";
 
 const once = process.argv.includes("--once");
+const BATCH = 6;
 const interval = Number(process.env.KEEPER_INTERVAL ?? 60) * 1000;
 const deadline = process.env.KEEPER_DURATION ? Date.now() + Number(process.env.KEEPER_DURATION) * 1000 : Infinity;
 
@@ -36,9 +37,12 @@ async function tick() {
     ixs.push(await p.methods.updateIndex(new BN(next.toString())).accountsPartial({ oracle: keeper.publicKey, market: k.market(m.id) }).instruction());
     notes.push(`${m.symbol} ${(Number(next) / 1e6).toFixed(4)}`);
   }
-  if (!ixs.length) return;
-  const sig = await p.provider.sendAndConfirm!(new web3.Transaction().add(...ixs));
-  console.log(new Date().toISOString(), notes.join(" · "), sig.slice(0, 16));
+  // Several updates per transaction, in batches small enough for the 1232-byte limit.
+  const sigs: string[] = [];
+  for (let i = 0; i < ixs.length; i += BATCH) {
+    sigs.push(await p.provider.sendAndConfirm!(new web3.Transaction().add(...ixs.slice(i, i + BATCH))));
+  }
+  if (sigs.length) console.log(new Date().toISOString(), notes.join(" · "), sigs.map((x) => x.slice(0, 8)).join(","));
 }
 
 do {

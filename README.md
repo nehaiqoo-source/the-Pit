@@ -1,6 +1,6 @@
 # The Pit
 
-**Every narrative fights in the pit.** Go long or short on memes, AI, AI agents, Solana memes, DePIN or real-world assets as a whole, with up to 10x leverage. Each market's price is a CoinGecko category index, written on-chain by an oracle keeper and settled by a Solana program.
+**Every narrative fights in the pit.** Go long or short on whole crypto trends: memes, AI, AI agents, Solana memes, DePIN, real-world assets, the dogs vs cats vs frogs meme war, pump.fun, prediction markets, privacy coins and gaming, with up to 10x leverage. Each market's price is a CoinGecko category index, written on-chain by an oracle keeper and settled by a Solana program.
 
 Built for the **Long Tail** hackathon (CoinGecko API × Superteam).
 
@@ -22,6 +22,13 @@ The Pit turns those categories into perpetual futures. A perp with funding works
 | SOLMEME | `solana-meme-coins` | market cap in $100M |
 | DEPIN | `depin` | market cap in $B |
 | RWA | `real-world-assets-rwa` | market cap in $10B |
+| DOGS | `dog-themed-coins` | market cap in $B |
+| CATS | `cat-themed-coins` | market cap in $10M |
+| FROGS | `frog-themed-coins` | market cap in $100M |
+| PUMP | `pump-fun` | market cap in $100M |
+| PREDICT | `prediction-markets` | market cap in $100M |
+| PRIVACY | `privacy-coins` | market cap in $B |
+| GAMING | `gaming` | market cap in $100M |
 
 Everything settles in **Chips** (symbol `CHIPS`), play money minted by the program on devnet. Any wallet can grab 10,000 chips once a day from the on-chain faucet. Chips have on-chain Metaplex metadata (name, symbol, logo), so wallets show them by name instead of as an unknown token.
 
