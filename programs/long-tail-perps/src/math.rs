@@ -77,7 +77,7 @@ pub fn funding_owed(size: i64, cum_now: i128, cum_last: i128) -> Result<i128> {
     Ok(ceil_div(n, BASE_PRECISION))
 }
 
-/// Absolute notional value in pUSDC. Rounds up (used for margin and fees).
+/// Absolute notional value in chips. Rounds up (used for margin and fees).
 pub fn notional(size: i64, price: u64) -> Result<i128> {
     Ok(ceil_div(mul((size as i128).abs(), price as i128)?, BASE_PRECISION))
 }

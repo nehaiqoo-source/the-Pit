@@ -579,3 +579,54 @@ fn round_trips_cannot_drain_the_vault() {
     assert!(env.token_amount(&env.vault) >= vault_start);
     assert_eq!(env.market_state(0).long_oi + env.market_state(0).short_oi, 0);
 }
+
+// ---------------------------------------------------------------- token metadata
+
+#[test]
+fn admin_sets_and_updates_token_metadata() {
+    use anchor_spl::metadata::mpl_token_metadata::{accounts::Metadata, ID as MPL_ID};
+
+    let mut env = Env::ready();
+    env.svm.add_program(MPL_ID, include_bytes!("fixtures/mpl_token_metadata.so")).unwrap();
+    let metadata = Pubkey::find_program_address(&[b"metadata", MPL_ID.as_ref(), env.mint.as_ref()], &MPL_ID).0;
+    let set = |env: &Env, signer: &Pubkey, name: &str, uri: &str| {
+        env.ix(
+            acc::SetTokenMetadata {
+                admin: *signer,
+                config: env.config,
+                mint: env.mint,
+                metadata,
+                token_metadata_program: MPL_ID,
+                system_program: system_program::ID,
+                rent: anchor_lang::prelude::rent::ID,
+            },
+            ix::SetTokenMetadata { name: name.into(), symbol: "CHIPS".into(), uri: uri.into() },
+        )
+    };
+    let admin = env.admin.insecure_clone();
+
+    // strangers can't name the token
+    let stranger = env.user();
+    let i = set(&env, &stranger.pubkey(), "Pit Chips", "https://example.com/chips.json");
+    assert_err(env.send(&[i], &[&stranger]), "Unauthorized");
+
+    // bad input is rejected before touching Metaplex
+    let i = set(&env, &admin.pubkey(), "Pit Chips", "http://example.com/chips.json");
+    assert_err(env.send(&[i], &[&admin]), "InvalidParams");
+    let i = set(&env, &admin.pubkey(), &"x".repeat(33), "https://example.com/chips.json");
+    assert_err(env.send(&[i], &[&admin]), "InvalidParams");
+
+    // create, then update
+    let i = set(&env, &admin.pubkey(), "Pit Chips", "https://example.com/a.json");
+    env.send(&[i], &[&admin]).unwrap();
+    let i = set(&env, &admin.pubkey(), "Pit Chips", "https://example.com/b.json");
+    env.send(&[i], &[&admin]).unwrap();
+
+    let m = Metadata::from_bytes(&env.svm.get_account(&metadata).unwrap().data).unwrap();
+    assert_eq!(m.mint, env.mint);
+    assert_eq!(m.update_authority, env.config);
+    assert!(m.is_mutable);
+    assert_eq!(m.name.trim_end_matches('\0'), "Pit Chips");
+    assert_eq!(m.symbol.trim_end_matches('\0'), "CHIPS");
+    assert_eq!(m.uri.trim_end_matches('\0'), "https://example.com/b.json");
+}

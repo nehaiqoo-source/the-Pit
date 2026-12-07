@@ -1,0 +1,11 @@
+{
+  "name": "Pit Chips",
+  "symbol": "CHIPS",
+  "description": "Play chips for The Pit, a devnet game where you go long or short on crypto narratives priced by CoinGecko. Free from the in-app faucet. Not money, no value, devnet only.",
+  "image": "https://raw.githubusercontent.com/nehaiqoo-source/long-tail-perps/main/app/public/chips.png",
+  "external_url": "https://app-ten-lovat-39.vercel.app/",
+  "properties": {
+    "files": [{ "uri": "https://raw.githubusercontent.com/nehaiqoo-source/long-tail-perps/main/app/public/chips.png", "type": "image/png" }],
+    "category": "image"
+  }
+}

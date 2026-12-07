@@ -1,5 +1,5 @@
-//! Long Tail Perps: perpetual futures on CoinGecko data indexes (category
-//! market caps, launchpad survival), settled in a test token (pUSDC) on Solana.
+//! The Pit: perpetual futures on CoinGecko category indexes, used as a prediction
+//! market and settled in play chips (a devnet test token) on Solana.
 
 pub mod constants;
 pub mod error;
@@ -53,6 +53,10 @@ pub mod long_tail_perps {
     pub fn set_admin(ctx: Context<AdminConfig>, new_admin: Pubkey) -> Result<()> {
         ctx.accounts.config.admin = new_admin;
         Ok(())
+    }
+
+    pub fn set_token_metadata(ctx: Context<SetTokenMetadata>, name: String, symbol: String, uri: String) -> Result<()> {
+        ctx.accounts.process(name, symbol, uri)
     }
 
     pub fn fund_vault(ctx: Context<FundVault>, amount: u64) -> Result<()> {

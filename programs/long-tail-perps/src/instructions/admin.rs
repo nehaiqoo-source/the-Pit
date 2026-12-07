@@ -111,7 +111,7 @@ impl AdminMarket<'_> {
     }
 }
 
-/// Mint pUSDC into the vault so it can pay out winning traders.
+/// Mint chips into the vault so it can pay out winning traders.
 #[derive(Accounts)]
 pub struct FundVault<'info> {
     pub admin: Signer<'info>,

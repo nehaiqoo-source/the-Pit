@@ -25,10 +25,10 @@ export function Exchange() {
     <div className="mx-auto max-w-6xl px-4 pb-16">
       <header className="flex flex-wrap items-center gap-3 py-5">
         <div className="mr-auto">
-          <div className="text-lg font-semibold tracking-tight">Long Tail Perps</div>
-          <div className="text-xs text-muted">Trade crypto narratives, priced by CoinGecko</div>
+          <div className="text-lg font-semibold tracking-tight">The Pit</div>
+          <div className="text-xs text-muted">Every narrative fights in the pit. Prices by CoinGecko.</div>
         </div>
-        <span className="rounded-full border border-line px-2.5 py-1 text-xs text-muted">Solana {CLUSTER} · test money</span>
+        <span className="rounded-full border border-line px-2.5 py-1 text-xs text-muted">Solana {CLUSTER} · play chips</span>
         {x.owner && <Faucet x={x} />}
         <WalletButton />
       </header>
@@ -61,14 +61,14 @@ type X = ReturnType<typeof useExchange>;
 
 function Faucet({ x }: { x: X }) {
   const wait = x.faucet ? x.faucet.nextAt - x.now : 0;
-  const label = wait > 0 ? `Faucet in ${age(wait)}` : `Get ${x.faucet?.amount.toLocaleString() ?? "10,000"} pUSDC`;
+  const label = wait > 0 ? `More chips in ${age(wait)}` : `Grab ${x.faucet?.amount.toLocaleString() ?? "10,000"} chips`;
   return (
     <button
       onClick={x.claimFaucet}
       disabled={wait > 0 || x.busy !== null}
       className="h-10 rounded-[10px] border border-line px-3 text-sm font-medium hover:border-accent disabled:opacity-50"
     >
-      {x.busy === "faucet" ? "Claiming…" : label}
+      {x.busy === "faucet" ? "Grabbing…" : label}
     </button>
   );
 }
@@ -155,8 +155,8 @@ function TradePanel({ m, x }: { m: MarketView; x: X }) {
 
   let blocker: string | undefined;
   if (!x.owner) blocker = "Connect a wallet to trade";
-  else if (x.usdc === 0) blocker = "Get test pUSDC from the faucet first";
-  else if (x.usdc != null && collateral > x.usdc) blocker = "Not enough pUSDC";
+  else if (x.usdc === 0) blocker = "Grab your free chips first (top right)";
+  else if (x.usdc != null && collateral > x.usdc) blocker = "Not enough chips";
   else if (stale) blocker = "Index is stale; waiting for the oracle";
   else if (!pv.ok) blocker = pv.reason;
   const lowSol = x.sol != null && x.sol < 0.01;
@@ -172,7 +172,7 @@ function TradePanel({ m, x }: { m: MarketView; x: X }) {
         <button onClick={() => setSide(-1)} className={`rounded-md py-2 ${side < 0 ? "bg-short text-black" : "text-muted"}`}>Short</button>
       </div>
 
-      <label className="mt-4 block text-xs text-muted" htmlFor="amount">Margin (pUSDC)</label>
+      <label className="mt-4 block text-xs text-muted" htmlFor="amount">Margin (chips)</label>
       <div className="mt-1 flex items-center rounded-lg border border-line bg-bg focus-within:border-accent">
         <input
           id="amount"
@@ -310,7 +310,7 @@ function PositionRow({ p, x }: { p: PositionView; x: X }) {
           onClick={() => x.deposit(p, 100)}
           disabled={x.busy !== null}
           className="ml-2 rounded border border-line px-1.5 text-xs text-muted hover:text-fg"
-          title="Add 100 pUSDC margin"
+          title="Add 100 chips of margin"
         >
           +100
         </button>
@@ -343,9 +343,9 @@ function Explainer() {
         when one side is crowded, and the crowded side pays funding to the other. That makes the market a live prediction.
       </div>
       <div>
-        <h3 className="mb-1 font-semibold text-fg">Test money only</h3>
-        Positions are settled in pUSDC, a test token with no value that anyone can claim from the faucet once a day. The
-        program runs on Solana {CLUSTER}.
+        <h3 className="mb-1 font-semibold text-fg">Chips, not money</h3>
+        You play with chips: a test token with no value (1 chip counts as $1). Every wallet can grab 10,000 chips once a day.
+        Everything runs on Solana {CLUSTER}.
       </div>
     </section>
   );

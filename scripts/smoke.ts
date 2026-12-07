@@ -67,7 +67,7 @@ await rejects("random wallet can't update the index", "NotOracle", () =>
 for (const [p, w] of [[pt, trader], [pa, attacker]] as const) {
   await step(`faucet pays ${w === trader ? "trader" : "attacker"}`, () => p.methods.claimFaucet().accountsPartial({ user: w.publicKey, userToken: ata(w.publicKey) }).rpc());
 }
-console.log(`  trader balance ${await usdc(trader.publicKey)} pUSDC`);
+console.log(`  trader balance ${await usdc(trader.publicKey)} chips`);
 await rejects("second faucet claim is blocked", "FaucetCooldown", () =>
   pt.methods.claimFaucet().accountsPartial({ user: trader.publicKey, userToken: ata(trader.publicKey) }).rpc(),
 );
@@ -117,7 +117,7 @@ await step("close position", () =>
     .accountsPartial({ owner: trader.publicKey, market, position: pos(market, trader.publicKey), ownerToken: ata(trader.publicKey) }).rpc(),
 );
 const after = await usdc(trader.publicKey);
-console.log(`  trader balance after round trip ${after} pUSDC (fees and premium only)`);
+console.log(`  trader balance after round trip ${after} chips (fees and premium only)`);
 if (after < 9_990 || after > 10_000) {
   failures++;
   console.log("  FAIL unexpected balance after round trip");

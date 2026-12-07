@@ -6,9 +6,9 @@
 
 import { BN, web3, markets, program, pdas, loadKeypair, keeperKeypair, symbolBytes, categoryMarketCaps, indexPrice, RPC_URL, isLocal } from "./lib.ts";
 
-const FAUCET_AMOUNT = new BN(10_000_000_000); // 10,000 pUSDC
+const FAUCET_AMOUNT = new BN(10_000_000_000); // 10,000 chips
 const FAUCET_COOLDOWN = new BN(Number(process.env.FAUCET_COOLDOWN ?? 86_400));
-const VAULT_TARGET = 10_000_000n * 1_000_000n; // keep 10M pUSDC in the vault for payouts
+const VAULT_TARGET = 10_000_000n * 1_000_000n; // keep 10M chips in the vault for payouts
 
 const PARAMS = {
   skewScale: new BN("1000000000000"), // 1M units
@@ -70,7 +70,7 @@ const vault = await conn.getTokenAccountBalance(k.vault);
 const have = BigInt(vault.value.amount);
 if (have < VAULT_TARGET) {
   const sig = await p.methods.fundVault(new BN((VAULT_TARGET - have).toString())).accountsPartial({ admin: admin.publicKey }).rpc();
-  console.log(`vault topped up to ${VAULT_TARGET / 1_000_000n} pUSDC`, sig);
+  console.log(`vault topped up to ${VAULT_TARGET / 1_000_000n} chips`, sig);
 }
 
 // 4. Keeper needs a little SOL for fees

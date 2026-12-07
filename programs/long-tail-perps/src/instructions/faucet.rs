@@ -5,7 +5,7 @@ use anchor_spl::{
     token::{self, Mint, MintTo, Token, TokenAccount},
 };
 
-/// Free test pUSDC: `faucet_amount` per wallet, once per `faucet_cooldown` seconds.
+/// Free test chips: `faucet_amount` per wallet, once per `faucet_cooldown` seconds.
 #[derive(Accounts)]
 pub struct ClaimFaucet<'info> {
     #[account(mut)]

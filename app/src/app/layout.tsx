@@ -7,9 +7,9 @@ const sans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
 const mono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: "Long Tail Perps · trade crypto narratives",
+  title: "The Pit · trade crypto narratives with chips",
   description:
-    "Perpetual futures on CoinGecko category indexes: go long or short on memes, AI, AI agents, DePIN and RWA with test money on Solana.",
+    "Perpetual futures on CoinGecko category indexes: go long or short on memes, AI, AI agents, DePIN and RWA with free play chips on Solana.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

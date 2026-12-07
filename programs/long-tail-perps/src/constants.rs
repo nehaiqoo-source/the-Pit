@@ -1,6 +1,6 @@
 use anchor_lang::prelude::*;
 
-// Fixed-point scales. Prices, sizes and pUSDC amounts all use 6 decimals.
+// Fixed-point scales. Prices, sizes and chips amounts all use 6 decimals.
 pub const PRICE_PRECISION: i128 = 1_000_000;
 pub const BASE_PRECISION: i128 = 1_000_000;
 /// Funding rates: 1_000_000 = 100% per day.
@@ -19,7 +19,7 @@ pub const MAX_PREMIUM_BPS: i128 = 1_000; // fill price is never more than 10% fr
 #[constant]
 pub const CONFIG_SEED: &[u8] = b"config";
 #[constant]
-pub const MINT_SEED: &[u8] = b"pusdc";
+pub const MINT_SEED: &[u8] = b"pusdc"; // old name, kept so the deployed mint address stays the same
 #[constant]
 pub const VAULT_SEED: &[u8] = b"vault";
 #[constant]

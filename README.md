@@ -1,6 +1,6 @@
-# Long Tail Perps
+# The Pit
 
-**Trade crypto narratives, not coins.** Go long or short on memes, AI, AI agents, Solana memes, DePIN or real-world assets as a whole, with up to 10x leverage. Each market's price is a CoinGecko category index, written on-chain by an oracle keeper and settled by a Solana program.
+**Every narrative fights in the pit.** Go long or short on memes, AI, AI agents, Solana memes, DePIN or real-world assets as a whole, with up to 10x leverage. Each market's price is a CoinGecko category index, written on-chain by an oracle keeper and settled by a Solana program.
 
 Built for the **Long Tail** hackathon (CoinGecko API × Superteam).
 
@@ -12,7 +12,7 @@ Built for the **Long Tail** hackathon (CoinGecko API × Superteam).
 
 Perps on SOL or BTC need sub-second prices, so they use oracles like Pyth. But a lot of what traders actually want to bet on moves slower: *will memes keep pumping? will AI agents come back?* No oracle covers those questions. CoinGecko does, through its category market caps.
 
-Long Tail Perps turns those categories into perpetual futures. A perp with funding works like a prediction market that never expires: the side with more open interest pays the other side, so the funding rate shows what the market expects.
+The Pit turns those categories into perpetual futures. A perp with funding works like a prediction market that never expires: the side with more open interest pays the other side, so the funding rate shows what the market expects.
 
 | Market | Tracks (CoinGecko category) | Index |
 |---|---|---|
@@ -23,7 +23,7 @@ Long Tail Perps turns those categories into perpetual futures. A perp with fundi
 | DEPIN | `depin` | market cap in $B |
 | RWA | `real-world-assets-rwa` | market cap in $10B |
 
-Everything settles in **pUSDC**, a test token minted by the program. Any wallet can claim 10,000 pUSDC once a day from the on-chain faucet.
+Everything settles in **Chips** (symbol `CHIPS`), play money minted by the program on devnet. Any wallet can grab 10,000 chips once a day from the on-chain faucet. Chips have on-chain Metaplex metadata (name, symbol, logo), so wallets show them by name instead of as an unknown token.
 
 ## How CoinGecko API is used
 
@@ -37,16 +37,16 @@ Everything settles in **pUSDC**, a test token minted by the program. Any wallet 
 
 An Anchor program (`programs/long-tail-perps`) holds all funds and enforces every rule:
 
-- **pUSDC mint and vault** are PDAs owned by the program. Only the program can mint; payouts come from the vault.
+- **Chips mint and vault** are PDAs owned by the program. Only the program can mint; payouts come from the vault.
 - **Positions** are PDAs keyed by (market, owner), so a wallet can only ever touch its own position.
 - **Pricing (oracle-priced, skew-based):** trades fill at the index plus a premium of `skew / skew_scale`, averaged over the trade so splitting orders doesn't help, capped at 10%.
 - **Funding:** the crowded side pays the other, `rate = skew / skew_scale × max_rate`, accrued continuously.
 - **Margin:** up to 10x initial, 5% maintenance. Anyone can liquidate an unhealthy position at the index price and earn 1% of its notional.
-- **Faucet:** 10,000 pUSDC per wallet per cooldown (1 day by default), tracked in a per-wallet PDA.
+- **Faucet:** 10,000 chips per wallet per cooldown (1 day by default), tracked in a per-wallet PDA.
 
 ## Security
 
-The program was written for safety first and is covered by 22 tests (`cargo test`), including attack cases:
+The program was written for safety first and is covered by 23 tests (`cargo test`), including attack cases:
 
 - `initialize` can only be called by the program's **upgrade authority**, so nobody can front-run the deploy and become admin.
 - Only the configured **oracle key** can update prices, and a single update can't move a price more than 15% (a guard against keeper bugs such as wrong decimals).
@@ -54,6 +54,7 @@ The program was written for safety first and is covered by 22 tests (`cargo test
 - All math is **checked i128**; every rounding goes against the trader, so rounding can't be farmed.
 - Position, vault, mint and token accounts are verified with PDA seeds and `has_one` constraints. Tests try closing someone else's position, withdrawing their margin and swapping in a fake vault; all fail.
 - Admin can **pause** trading; adding margin stays allowed while paused, because it only makes positions safer.
+- Only the admin can set the chips token's name and logo (`set_token_metadata`); the config PDA signs as Metaplex update authority, and the URI must be https.
 - Market parameters are validated (leverage ≤ 20x, maintenance margin below initial margin, fees ≤ 1%).
 
 Known limitations (it's a hackathon testnet app):
@@ -71,7 +72,7 @@ Requirements: Rust, Solana CLI, Anchor 1.x, Node 24+, a CoinGecko API key (paid 
 npm install
 cp .env.example .env.local                  # add COINGECKO_API_KEY
 anchor build && npm run sync-idl
-cargo test -p long-tail-perps               # 22 tests
+cargo test -p long-tail-perps               # 23 tests
 
 # local chain with the program, your wallet as upgrade authority
 solana-test-validator --reset --upgradeable-program 3Xn8oQCYSfVSmt6QRfJj1TtJL1JpXvB79od3kxncWZy8 \
@@ -96,6 +97,7 @@ npm run build:devnet                        # cargo build-sbf --tools-version v1
 solana program deploy target/deploy/long_tail_perps.so \
   --program-id target/deploy/long_tail_perps-keypair.json --url devnet
 RPC_URL=https://api.devnet.solana.com npm run setup
+RPC_URL=https://api.devnet.solana.com npm run set-metadata   # chips name, symbol and logo
 RPC_URL=https://api.devnet.solana.com npm run smoke    # live end-to-end and attack checks
 ```
 

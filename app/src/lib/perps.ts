@@ -1,4 +1,4 @@
-// Client for the Long Tail Perps program, plus a float mirror of the on-chain
+// Client for The Pit (long_tail_perps program), plus a float mirror of the on-chain
 // math for previews. The program is the source of truth; these numbers are estimates.
 
 import { AnchorProvider, BN, Program } from "@anchor-lang/core";

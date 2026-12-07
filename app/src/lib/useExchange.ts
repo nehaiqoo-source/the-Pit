@@ -134,7 +134,7 @@ export function useExchange() {
     return run(
       "faucet",
       () => program.methods.claimFaucet().accountsPartial({ user: owner, userToken: ata(owner) }).rpc(),
-      `Received ${faucet?.amount.toLocaleString() ?? ""} test pUSDC`,
+      `You got ${faucet?.amount.toLocaleString() ?? ""} chips`,
     );
   }, [owner, program, run, faucet]);
 
@@ -185,7 +185,7 @@ export function useExchange() {
             .depositCollateral(toBN(amount))
             .accountsPartial({ owner, market: p.market.key, position: p.key, ownerToken: ata(owner) })
             .rpc(),
-        `Added ${amount} pUSDC margin to ${p.market.def.symbol}`,
+        `Added ${amount} chips of margin to ${p.market.def.symbol}`,
       );
     },
     [owner, program, run],
