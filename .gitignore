@@ -9,3 +9,5 @@ test-ledger
 .env*
 !.env.example
 .keys
+demo/build
+demo/*.mp4

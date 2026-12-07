@@ -3,6 +3,7 @@
 import { useState } from "react";
 import dynamic from "next/dynamic";
 import Image from "next/image";
+import { Logo } from "@/components/Logo";
 import { useExchange, type CategoryInfo } from "@/lib/useExchange";
 import { CLUSTER, currentRateDay, positionStats, previewOpen, type MarketView, type PositionView } from "@/lib/perps";
 
@@ -24,11 +25,10 @@ export function Exchange() {
   return (
     <div className="mx-auto max-w-6xl px-4 pb-16">
       <header className="flex flex-wrap items-center gap-3 py-5">
-        <div className="mr-auto">
-          <div className="text-lg font-semibold tracking-tight">The Pit</div>
-          <div className="text-xs text-muted">Every narrative fights in the pit. Prices by CoinGecko.</div>
-        </div>
-        <span className="rounded-full border border-line px-2.5 py-1 text-xs text-muted">Solana {CLUSTER} · play chips</span>
+        <h1 className="mr-auto">
+          <Logo className="h-14 w-auto text-fg sm:h-16" />
+        </h1>
+        <span className="rounded-full border border-line px-2.5 py-1 text-xs text-muted">Solana {CLUSTER} · prices by CoinGecko</span>
         {x.owner && <Faucet x={x} />}
         <WalletButton />
       </header>

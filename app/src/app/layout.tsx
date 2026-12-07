@@ -6,10 +6,15 @@ import "./globals.css";
 const sans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
 const mono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
 
+const description =
+  "Bet on whole crypto trends, not single coins: memes, AI agents, dogs vs cats vs frogs, pump.fun and more. Perps priced by CoinGecko categories, played with free chips on Solana.";
+
 export const metadata: Metadata = {
+  metadataBase: new URL("https://www.thepits.fun"),
   title: "The Pit · trade crypto narratives with chips",
-  description:
-    "Perpetual futures on CoinGecko category indexes: go long or short on memes, AI, AI agents, DePIN and RWA with free play chips on Solana.",
+  description,
+  openGraph: { title: "The Pit", description, url: "/", siteName: "The Pit", type: "website" },
+  twitter: { card: "summary_large_image", title: "The Pit", description },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
