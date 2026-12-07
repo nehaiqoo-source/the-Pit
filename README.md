@@ -4,7 +4,7 @@
 
 Built for the **Long Tail** hackathon (CoinGecko API × Superteam).
 
-- Live app: _add URL_
+- Live app: https://app-ten-lovat-39.vercel.app
 - Demo video: _add link_
 - Program (devnet): [`3Xn8oQCYSfVSmt6QRfJj1TtJL1JpXvB79od3kxncWZy8`](https://explorer.solana.com/address/3Xn8oQCYSfVSmt6QRfJj1TtJL1JpXvB79od3kxncWZy8?cluster=devnet)
 
@@ -50,7 +50,7 @@ The program was written for safety first and is covered by 22 tests (`cargo test
 
 - `initialize` can only be called by the program's **upgrade authority**, so nobody can front-run the deploy and become admin.
 - Only the configured **oracle key** can update prices, and a single update can't move a price more than 15% (a guard against keeper bugs such as wrong decimals).
-- Trading stops if the index is **stale** (older than 30 minutes).
+- Trading stops if the index is **stale** (older than 2 hours; GitHub Actions cron runs can lag, and `npm run set-staleness` changes it).
 - All math is **checked i128**; every rounding goes against the trader, so rounding can't be farmed.
 - Position, vault, mint and token accounts are verified with PDA seeds and `has_one` constraints. Tests try closing someone else's position, withdrawing their margin and swapping in a fake vault; all fail.
 - Admin can **pause** trading; adding margin stays allowed while paused, because it only makes positions safer.

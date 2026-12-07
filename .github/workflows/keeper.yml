@@ -1,6 +1,6 @@
 # Pushes CoinGecko category indexes to the devnet program every ~5 minutes.
 # Secrets: COINGECKO_API_KEY, KEEPER_KEYPAIR_JSON (the keeper's secret key as a JSON array).
-# GitHub may delay scheduled runs; the program stops trading if prices are older than 30 min.
+# GitHub may delay scheduled runs; the program stops trading if prices are older than 2 hours.
 name: keeper
 
 on:

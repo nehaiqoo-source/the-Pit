@@ -8,7 +8,8 @@
     "test:program": "anchor build && cargo test -p long-tail-perps",
     "sync-idl": "mkdir -p app/src/idl && cp target/idl/long_tail_perps.json target/types/long_tail_perps.ts app/src/idl/",
     "build:devnet": "cargo build-sbf --tools-version v1.57 --arch v3 --manifest-path programs/long-tail-perps/Cargo.toml",
-    "smoke": "node --env-file-if-exists=.env.local scripts/smoke.ts"
+    "smoke": "node --env-file-if-exists=.env.local scripts/smoke.ts",
+    "set-staleness": "node --env-file-if-exists=.env.local scripts/set-staleness.ts"
   },
   "dependencies": {
     "@anchor-lang/core": "^1.0.2"

@@ -17,7 +17,7 @@ const PARAMS = {
   maintMarginBps: 500,
   takerFeeBps: 10,
   liquidationFeeBps: 100,
-  maxStaleness: new BN(1_800), // trading pauses if the keeper is silent for 30 min
+  maxStaleness: new BN(7_200), // trading pauses if the keeper is silent for 2 hours (GitHub cron can lag)
   maxPriceMoveBps: 1_500,
   maxOi: new BN("2000000000000"), // 2M units per side
 };
