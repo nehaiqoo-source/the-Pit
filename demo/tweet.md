@@ -15,3 +15,4 @@ How it works:
 • Checked math, 23 tests, open source
 
 github.com/nehaiqoo-source/long-tail-perps
+Demo: youtu.be/2WJ_3m_vq-k

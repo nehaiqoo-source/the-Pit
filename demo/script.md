@@ -1,16 +1,14 @@
-# The Pit: demo video script (about 2.5 minutes)
+# Demo video script
 
-Each scene is one screen of the app. The text is the voice-over.
+Recorded on the live site (https://www.thepits.fun) on Solana devnet, voiced with Ava (Premium). About 2 minutes.
 
-| # | Screen | Voice-over |
+| # | On screen | Voice-over |
 |---|---|---|
-| 0 | Title card | This is The Pit. Every crypto narrative fights in the pit, and you pick the winner. |
-| 1 | Home page, top | Crypto doesn't move one coin at a time. It moves in waves: memes, AI agents, real-world assets. But there's no simple way to bet on a whole trend. The Pit turns CoinGecko's category market caps into perpetual futures on Solana, and uses them as a prediction market that never expires. |
-| 2 | Market cards | There are thirteen markets, and each one asks a plain question. Will meme coins keep pumping? Will cats finally beat the dogs? The price is the category's total market cap on CoinGecko, and it updates every three minutes. |
-| 3 | Wallet connected | To play, connect a Solana wallet on devnet. New wallets get a little devnet SOL for fees, and then grab ten thousand free play chips. Chips are a token minted by our own program, once a day per wallet, and they have no money value. |
-| 4 | Chips claimed | That's it. The chips are in the wallet, and the token shows up by name, with its own logo. |
-| 5 | Trade panel | Pick a narrative and call it. Long if you think it grows, short if you think it shrinks. Before you trade, The Pit shows what happens in plain numbers: how much you win or lose if the price moves ten percent, and where the position gets closed. |
-| 6 | Open position | The position lives on-chain. You see your entry, live profit and loss, funding, and liquidation price. If most players bet the same way, the crowded side pays funding to the other side, so the market itself becomes a live prediction. |
-| 7 | Solana Explorer, program | Under the hood, an Anchor program on Solana holds every chip and enforces every rule. A keeper reads CoinGecko's categories endpoint and writes each index on-chain. Only the oracle key can update prices, one update can't move a price more than fifteen percent, and trading stops if prices go stale. |
-| 8 | GitHub README, security | All math is checked integer math, and every rounding goes against the trader. Twenty-three tests, including attacks on other people's positions and fake vaults, all pass. The code is open source. |
-| 9 | End card | The Pit. Trade crypto narratives with chips. Try it at the pits dot fun. |
+| 0 | Title card (logo + tagline) | This is The Pit. Every crypto narrative fights in the pit, and you pick the winner. |
+| 1 | Live site loads, logo and How to play | This is the live site, the pits dot fun. Crypto moves in waves: memes, then AI, then agents. The Pit lets you bet on a whole wave at once, with CoinGecko's category market caps as the prices, on Solana. |
+| 2 | Scroll through the 13 market cards | There are thirteen markets, and each one asks a plain question. Will meme coins keep pumping? Are dogs still the top meme? Will cats finally beat the dogs? A market's price is that category's total market cap on CoinGecko, refreshed on-chain every three minutes. |
+| 3 | Connect wallet, free SOL for fees, grab 10,000 chips | Let's play. I connect a brand new devnet wallet. It has no SOL for fees, so I tap Get free SOL, and the site sends a little. Then I grab ten thousand free play chips. Chips are minted by our program, one claim per wallet per day, and they have no money value. |
+| 4 | Pick CATS, Long, type 500, slide to 5x, read the win/lose preview, click Long | I think cats are about to have their moment, so I open CATS and go long. Five hundred chips, leverage up to five x. Before I click, the panel spells out the risk. If cats go up ten percent, I win about two hundred and fifty chips. If they drop ten percent, I lose about the same. One click, and the trade is on-chain. |
+| 5 | Position row: entry, live PnL, funding, liq price | Here's my position: entry price, live profit and loss, funding, and the liquidation price. If most players pile onto one side, that side pays funding to the other, so every market doubles as a live read of what the crowd believes. |
+| 6 | Close the position, chips come back | When I'm done, I close it, and the chips land back in my wallet, plus the win or minus the loss. Every chip and every rule lives in an Anchor program on Solana devnet, with checked math, capped oracle moves, and trading that pauses if prices go stale. |
+| 7 | End card: Play free at thepits.fun | The Pit. Pick a narrative and call it, at the pits dot fun. |
