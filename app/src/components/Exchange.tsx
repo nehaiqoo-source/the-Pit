@@ -62,6 +62,18 @@ export function Exchange() {
 type X = ReturnType<typeof useExchange>;
 
 function Faucet({ x }: { x: X }) {
+  if (x.sol != null && x.sol < 0.005) {
+    return (
+      <button
+        onClick={x.airdropSol}
+        disabled={x.busy !== null}
+        className="h-10 rounded-[10px] border border-accent px-3 text-sm font-medium disabled:opacity-50"
+        title="You need a little SOL to pay network fees"
+      >
+        {x.busy === "airdrop" ? "Sending SOL…" : "Get free SOL for fees"}
+      </button>
+    );
+  }
   const wait = x.faucet ? x.faucet.nextAt - x.now : 0;
   const label = wait > 0 ? `More chips in ${age(wait)}` : `Grab ${x.faucet?.amount.toLocaleString() ?? "10,000"} chips`;
   return (
@@ -161,7 +173,7 @@ function TradePanel({ m, x }: { m: MarketView; x: X }) {
   else if (x.usdc != null && collateral > x.usdc) blocker = "Not enough chips";
   else if (stale) blocker = "Index is stale; waiting for the oracle";
   else if (!pv.ok) blocker = pv.reason;
-  const lowSol = x.sol != null && x.sol < 0.01;
+  const lowSol = x.sol != null && x.sol < 0.005; // same threshold as /api/gas
 
   return (
     <section className="rounded-xl border border-line bg-surface p-4">
@@ -251,7 +263,7 @@ function TradePanel({ m, x }: { m: MarketView; x: X }) {
         <p className="mt-2 text-xs text-warn">
           You need a little {CLUSTER} SOL for transaction fees.{" "}
           <button onClick={x.airdropSol} disabled={x.busy !== null} className="underline">
-            {x.busy === "airdrop" ? "Requesting…" : "Airdrop 1 SOL"}
+            {x.busy === "airdrop" ? "Sending…" : CLUSTER === "devnet" ? "Get free SOL" : "Airdrop 1 SOL"}
           </button>
           {CLUSTER === "devnet" && (
             <>
@@ -294,7 +306,7 @@ function Outcome({ m, side, notional, collateral, liq }: { m: MarketView; side: 
 function HowToPlay({ x }: { x: X }) {
   const steps = [
     { t: "Connect a wallet", d: `Phantom, Solflare or Backpack, switched to ${CLUSTER}.`, done: !!x.owner },
-    { t: "Grab free chips", d: "10,000 play chips, once a day. Button at the top right.", done: (x.usdc ?? 0) > 0 || x.positions.length > 0 },
+    { t: "Grab free chips", d: "Top right: first free SOL for fees (if you have none), then 10,000 play chips, once a day.", done: (x.usdc ?? 0) > 0 || x.positions.length > 0 },
     { t: "Pick a narrative and call it", d: "Long if you think the category grows, Short if you think it shrinks.", done: x.positions.length > 0 },
     { t: "Close when you like", d: "Your chips come back plus your win, or minus your loss.", done: false },
   ];

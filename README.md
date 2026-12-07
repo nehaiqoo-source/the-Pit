@@ -63,6 +63,7 @@ Known limitations (it's a hackathon testnet app):
 - CoinGecko updates categories every few minutes. Someone who sees an update before the keeper posts it could trade ahead of it. Fees and the premium make this less profitable, and with test money there's nothing to steal.
 - One wallet per faucet claim can be bypassed with many wallets. That only affects the leaderboard, not other users' funds.
 - Bad debt (a position that falls below zero before liquidation) is absorbed by the vault.
+- The public devnet airdrop is closed, so `/api/gas` sends wallets with no SOL 0.02 devnet SOL from a sponsor wallet (once per wallet and IP per day, hourly cap, reserve kept). Many wallets and IPs could still drain it; it's devnet SOL, so the fix is a top-up.
 
 ## Run it locally
 
@@ -86,7 +87,7 @@ cp .env.example .env.local                  # COINGECKO_API_KEY, NEXT_PUBLIC_RPC
 npm run dev
 ```
 
-Set `NEXT_PUBLIC_ENABLE_BURNER=1` in `app/.env.local` to get a throwaway test wallet for local testing.
+Set `NEXT_PUBLIC_ENABLE_BURNER=1` in `app/.env.local` to get a throwaway test wallet for local testing. On devnet, set `GAS_SPONSOR_KEYPAIR_JSON` (a funded devnet wallet's secret key) so new users can get SOL for fees.
 
 ## Deploy to devnet
 

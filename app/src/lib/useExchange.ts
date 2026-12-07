@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { useAnchorWallet, useConnection } from "@solana/wallet-adapter-react";
 import { LAMPORTS_PER_SOL } from "@solana/web3.js";
 import {
-  PDA, ata, getProgram, fetchMarkets, fetchPositions, toBN, errorMessage, previewOpen, fillPrice, SLIPPAGE,
+  CLUSTER, PDA, ata, getProgram, fetchMarkets, fetchPositions, toBN, errorMessage, previewOpen, fillPrice, SLIPPAGE,
   type MarketView, type PositionView,
 } from "./perps";
 
@@ -121,11 +121,22 @@ export function useExchange() {
     return run(
       "airdrop",
       async () => {
+        if (CLUSTER === "devnet") {
+          // The public devnet airdrop is closed; our server sends a little gas instead.
+          const res = await fetch("/api/gas", {
+            method: "POST",
+            headers: { "content-type": "application/json" },
+            body: JSON.stringify({ wallet: owner.toBase58() }),
+          });
+          const out = (await res.json()) as { sig?: string; error?: string };
+          if (!res.ok || !out.sig) throw new Error(out.error ?? "Couldn't get gas");
+          return out.sig;
+        }
         const sig = await connection.requestAirdrop(owner, LAMPORTS_PER_SOL);
         await connection.confirmTransaction(sig, "confirmed");
         return sig;
       },
-      "Received 1 test SOL for fees",
+      CLUSTER === "devnet" ? "Got free devnet SOL for fees. Now grab your chips." : "Received 1 test SOL for fees",
     );
   }, [owner, connection, run]);
 
