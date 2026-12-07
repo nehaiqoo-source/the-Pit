@@ -4,6 +4,7 @@ import { useState } from "react";
 import dynamic from "next/dynamic";
 import Image from "next/image";
 import { Logo } from "@/components/Logo";
+import { PriceChart, Sparkline, type Point } from "@/components/Chart";
 import { useExchange, type CategoryInfo } from "@/lib/useExchange";
 import { CLUSTER, currentRateDay, positionStats, previewOpen, type MarketView, type PositionView } from "@/lib/perps";
 
@@ -49,7 +50,7 @@ export function Exchange() {
       <HowToPlay x={x} />
 
       <div className="grid gap-4 lg:grid-cols-[1fr_340px]">
-        <Markets markets={x.markets} categories={x.categories} now={x.now} selectedId={selected?.id} onSelect={(id) => {
+        <Markets markets={x.markets} categories={x.categories} history={x.history} now={x.now} selectedId={selected?.id} onSelect={(id) => {
             setSelectedId(id);
             // On phones the trade panel sits below the cards; bring it into view.
             if (window.innerWidth < 1024) document.getElementById("trade")?.scrollIntoView({ behavior: "smooth" });
@@ -92,10 +93,11 @@ function Faucet({ x }: { x: X }) {
 }
 
 function Markets({
-  markets, categories, now, selectedId, onSelect,
+  markets, categories, history, now, selectedId, onSelect,
 }: {
   markets: MarketView[];
   categories: Record<string, CategoryInfo>;
+  history: Record<string, Point[]>;
   now: number;
   selectedId?: number;
   onSelect: (id: number) => void;
@@ -144,7 +146,11 @@ function Markets({
               )}
             </span>
 
-            <span className="mt-4 block">
+            <span className="mt-3 block">
+              <Sparkline points={history[m.def.symbol]} live={m.index} now={now} />
+            </span>
+
+            <span className="mt-3 block">
               <span className="flex h-1.5 overflow-hidden rounded-full bg-short/60">
                 <span className="bg-long" style={{ width: `${longShare}%` }} />
               </span>
@@ -193,6 +199,13 @@ function TradePanel({ m, x }: { m: MarketView; x: X }) {
         Price <span className="num font-semibold text-fg">{m.index.toFixed(3)}</span> = {big(m.index * m.def.divisor)} total market
         cap on CoinGecko. It moves when the whole category moves.
       </p>
+      <PriceChart
+        points={x.history[m.def.symbol]}
+        live={m.index}
+        now={x.now}
+        entry={existing?.entry}
+        liq={existing ? positionStats(existing, x.now).liqPrice : undefined}
+      />
       <div className="mt-3 grid grid-cols-2 gap-1 rounded-lg bg-surface-2 p-1 text-sm font-semibold">
         <button onClick={() => setSide(1)} className={`rounded-md py-2 ${side > 0 ? "bg-long text-black" : "text-muted"}`}>
           Long

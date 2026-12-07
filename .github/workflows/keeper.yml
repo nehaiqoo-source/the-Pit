@@ -8,6 +8,8 @@
 # GitHub's cron can also stop firing entirely, so the last step starts the next run
 # itself (workflow_dispatch is allowed from GITHUB_TOKEN); the cron is only a backup.
 # The program stops trading if prices are older than 2 hours.
+# The keeper also saves a price row every few minutes to the `history` branch
+# (history.json, one force-pushed commit) for the charts on the site.
 name: keeper
 
 on:
@@ -20,7 +22,7 @@ concurrency:
   cancel-in-progress: false
 
 permissions:
-  contents: read
+  contents: write # the keeper saves price history to the `history` branch
   actions: write
 
 jobs:
@@ -41,6 +43,7 @@ jobs:
           KEEPER_DURATION: "20700"
           COINGECKO_API_KEY: ${{ secrets.COINGECKO_API_KEY }}
           KEEPER_KEYPAIR_JSON: ${{ secrets.KEEPER_KEYPAIR_JSON }}
+          GH_TOKEN: ${{ github.token }}
       # Chain the next run. After a failure, wait a bit so a broken run can't loop fast.
       - name: Start the next run
         if: ${{ !cancelled() }}

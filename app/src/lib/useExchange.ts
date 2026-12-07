@@ -31,6 +31,7 @@ export function useExchange() {
   const [markets, setMarkets] = useState<MarketView[]>([]);
   const [positions, setPositions] = useState<PositionView[]>([]);
   const [categories, setCategories] = useState<Record<string, CategoryInfo>>({});
+  const [history, setHistory] = useState<Record<string, [number, number][]>>({});
   const [usdc, setUsdc] = useState<number | null>(null);
   const [sol, setSol] = useState<number | null>(null);
   const [faucet, setFaucet] = useState<{ amount: number; nextAt: number } | null>(null);
@@ -93,6 +94,22 @@ export function useExchange() {
         .catch(() => {});
     load();
     const t = setInterval(load, 60_000);
+    return () => {
+      live = false;
+      clearInterval(t);
+    };
+  }, []);
+
+  // Chart history: one point every few minutes, saved by the keeper.
+  useEffect(() => {
+    let live = true;
+    const load = () =>
+      fetch("/api/history")
+        .then((r) => (r.ok ? r.json() : {}))
+        .then((d) => live && setHistory(d))
+        .catch(() => {});
+    load();
+    const t = setInterval(load, 300_000);
     return () => {
       live = false;
       clearInterval(t);
@@ -203,7 +220,7 @@ export function useExchange() {
   );
 
   return {
-    owner, markets, positions, categories, usdc, sol, faucet, now, loadError, busy, notice,
+    owner, markets, positions, categories, history, usdc, sol, faucet, now, loadError, busy, notice,
     setNotice, airdropSol, claimFaucet, open, close, deposit,
   };
 }
