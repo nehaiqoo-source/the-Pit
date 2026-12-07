@@ -49,7 +49,11 @@ export function Exchange() {
       <HowToPlay x={x} />
 
       <div className="grid gap-4 lg:grid-cols-[1fr_340px]">
-        <Markets markets={x.markets} categories={x.categories} now={x.now} selectedId={selected?.id} onSelect={setSelectedId} />
+        <Markets markets={x.markets} categories={x.categories} now={x.now} selectedId={selected?.id} onSelect={(id) => {
+            setSelectedId(id);
+            // On phones the trade panel sits below the cards; bring it into view.
+            if (window.innerWidth < 1024) document.getElementById("trade")?.scrollIntoView({ behavior: "smooth" });
+          }} />
         {selected && <TradePanel key={selected.id} m={selected} x={x} />}
       </div>
 
@@ -97,57 +101,59 @@ function Markets({
   onSelect: (id: number) => void;
 }) {
   return (
-    <section className="overflow-hidden rounded-xl border border-line bg-surface">
-      <div className="grid grid-cols-[1.4fr_0.8fr_1fr_0.8fr_1fr] gap-2 border-b border-line px-4 py-2 text-xs text-muted max-md:hidden">
-        <span>Market</span>
-        <span className="text-right">Index</span>
-        <span className="text-right">CoinGecko market cap</span>
-        <span className="text-right">Funding /1h</span>
-        <span className="text-right">Longs vs shorts</span>
-      </div>
-      {markets.length === 0 && <p className="px-4 py-6 text-sm text-muted">Loading markets…</p>}
+    <section className="grid content-start gap-3 sm:grid-cols-2">
+      {markets.length === 0 && <p className="px-1 py-6 text-sm text-muted">Loading markets…</p>}
       {markets.map((m) => {
         const c = categories[m.def.category];
         const rate1h = (currentRateDay(m) / 24) * 100;
         const total = m.longOi + m.shortOi;
         const longShare = total ? (m.longOi / total) * 100 : 50;
         const stale = now - m.updatedAt > m.maxStaleness;
+        const selected = selectedId === m.id;
         return (
           <button
             key={m.id}
             onClick={() => onSelect(m.id)}
-            className={`grid w-full grid-cols-[1.4fr_0.8fr_1fr_0.8fr_1fr] items-center gap-2 border-b border-line px-4 py-3 text-left text-sm last:border-0 hover:bg-surface-2 max-md:grid-cols-2 ${selectedId === m.id ? "bg-surface-2" : ""}`}
+            aria-pressed={selected}
+            className={`flex flex-col rounded-xl border bg-surface p-4 text-left transition-colors hover:border-accent ${selected ? "border-accent bg-surface-2" : "border-line"}`}
           >
             <span className="flex items-center gap-2">
               <span className="flex -space-x-1.5">
                 {c?.top3.map((src) => (
-                  <Image key={src} src={src} alt="" width={18} height={18} unoptimized className="rounded-full ring-2 ring-surface" />
+                  <Image key={src} src={src} alt="" width={20} height={20} unoptimized className="rounded-full ring-2 ring-surface" />
                 ))}
               </span>
+              <span className="text-sm font-semibold">{m.def.symbol}</span>
+              <span className="truncate text-xs text-muted">{m.def.name}</span>
+            </span>
+
+            <span className="mt-3 text-base font-semibold leading-snug">{m.def.question}</span>
+
+            <span className="mt-3 flex items-end justify-between gap-2">
               <span>
-                <span className="font-semibold">{m.def.symbol}</span>
-                <span className="block text-xs text-muted">{m.def.question}</span>
+                <span className="num block text-xl font-semibold">{m.index.toFixed(3)}</span>
+                <span className={`text-xs ${stale ? "text-warn" : "text-muted"}`}>
+                  {big(c?.marketCap ?? m.index * m.def.divisor)} · {stale ? "stale" : `${age(Math.max(0, now - m.updatedAt))} ago`}
+                </span>
               </span>
+              {c?.change24h != null && (
+                <span className={`num rounded-md px-2 py-1 text-sm font-semibold ${c.change24h >= 0 ? "bg-long/15 text-long" : "bg-short/15 text-short"}`}>
+                  {pct(c.change24h)}
+                  <span className="ml-1 text-[10px] font-normal opacity-80">24h</span>
+                </span>
+              )}
             </span>
-            <span className="num text-right">
-              {m.index.toFixed(3)}
-              <span className={`block text-xs ${stale ? "text-warn" : "text-muted"}`}>{stale ? "stale" : `${age(Math.max(0, now - m.updatedAt))} ago`}</span>
-            </span>
-            <span className="num text-right max-md:hidden">
-              {big(c?.marketCap ?? m.index * m.def.divisor)}
-              {c?.change24h != null && <span className={`block text-xs ${c.change24h >= 0 ? "text-long" : "text-short"}`}>{pct(c.change24h)} 24h</span>}
-            </span>
-            <span className={`num text-right max-md:hidden ${rate1h > 0 ? "text-short" : rate1h < 0 ? "text-long" : "text-muted"}`}>
-              {pct(rate1h, 4)}
-              <span className="block text-xs text-muted">{rate1h > 0 ? "longs pay" : rate1h < 0 ? "shorts pay" : "balanced"}</span>
-            </span>
-            <span className="max-md:hidden">
+
+            <span className="mt-4 block">
               <span className="flex h-1.5 overflow-hidden rounded-full bg-short/60">
                 <span className="bg-long" style={{ width: `${longShare}%` }} />
               </span>
-              <span className="num mt-1 flex justify-between text-xs text-muted">
-                <span>{usd(m.longOi * m.index, 0)}</span>
-                <span>{usd(m.shortOi * m.index, 0)}</span>
+              <span className="num mt-1 flex justify-between text-[11px] text-muted">
+                <span className="text-long">{total ? `${longShare.toFixed(0)}% long` : "no bets yet"}</span>
+                <span className={rate1h > 0.00005 ? "text-short" : rate1h < -0.00005 ? "text-long" : ""}>
+                  {rate1h > 0.00005 ? `longs pay ${rate1h.toFixed(4)}%/h` : rate1h < -0.00005 ? `shorts pay ${(-rate1h).toFixed(4)}%/h` : "balanced"}
+                </span>
+                {total > 0 && <span className="text-short">{(100 - longShare).toFixed(0)}% short</span>}
               </span>
             </span>
           </button>
@@ -176,7 +182,7 @@ function TradePanel({ m, x }: { m: MarketView; x: X }) {
   const lowSol = x.sol != null && x.sol < 0.005; // same threshold as /api/gas
 
   return (
-    <section className="rounded-xl border border-line bg-surface p-4">
+    <section id="trade" className="scroll-mt-4 self-start rounded-xl border border-line bg-surface p-4">
       <div className="flex items-baseline justify-between">
         <h2 className="font-semibold">{m.def.name}</h2>
         <span className="text-xs text-muted">{m.def.symbol}-PERP</span>
