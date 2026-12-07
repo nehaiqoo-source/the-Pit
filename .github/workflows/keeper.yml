@@ -5,6 +5,8 @@
 # ~5h45m (updating every 3 minutes) instead of doing one update. The schedule only
 # needs to start a run now and then: the concurrency group queues the next run
 # behind the current one, so it takes over as soon as the current one ends.
+# GitHub's cron can also stop firing entirely, so the last step starts the next run
+# itself (workflow_dispatch is allowed from GITHUB_TOKEN); the cron is only a backup.
 # The program stops trading if prices are older than 2 hours.
 name: keeper
 
@@ -19,6 +21,7 @@ concurrency:
 
 permissions:
   contents: read
+  actions: write
 
 jobs:
   update:
@@ -38,3 +41,11 @@ jobs:
           KEEPER_DURATION: "20700"
           COINGECKO_API_KEY: ${{ secrets.COINGECKO_API_KEY }}
           KEEPER_KEYPAIR_JSON: ${{ secrets.KEEPER_KEYPAIR_JSON }}
+      # Chain the next run. After a failure, wait a bit so a broken run can't loop fast.
+      - name: Start the next run
+        if: ${{ !cancelled() }}
+        run: |
+          if [ "${{ job.status }}" != "success" ]; then sleep 300; fi
+          gh workflow run keeper.yml --ref main
+        env:
+          GH_TOKEN: ${{ github.token }}
