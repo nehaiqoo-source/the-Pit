@@ -65,7 +65,15 @@ export function record(h: History, t: number, prices: Map<string, number>): bool
 export async function save(h: History): Promise<void> {
   if (!canSave) return;
   const blob = await gh("POST", "/git/blobs", { content: JSON.stringify(h), encoding: "utf-8" });
-  const tree = await gh("POST", "/git/trees", { tree: [{ path: FILE, mode: "100644", type: "blob", sha: blob.sha }] });
+  // Stop Vercel from trying to deploy this data-only branch (the project's root is app/).
+  const noDeploy = await gh("POST", "/git/blobs", { content: '{ "git": { "deploymentEnabled": false } }\n', encoding: "utf-8" });
+  const tree = await gh("POST", "/git/trees", {
+    tree: [
+      { path: FILE, mode: "100644", type: "blob", sha: blob.sha },
+      { path: "vercel.json", mode: "100644", type: "blob", sha: noDeploy.sha },
+      { path: "app/vercel.json", mode: "100644", type: "blob", sha: noDeploy.sha },
+    ],
+  });
   const commit = await gh("POST", "/git/commits", { message: "price history", tree: tree.sha, parents: [] });
   // Updating a missing ref fails with 422, so check first.
   if (await gh("GET", `/git/ref/heads/${BRANCH}`)) {
