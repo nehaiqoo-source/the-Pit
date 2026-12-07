@@ -4,7 +4,7 @@
 
 Built for the **Long Tail** hackathon (CoinGecko API × Superteam).
 
-- Live app: https://app-ten-lovat-39.vercel.app
+- Live app: https://www.thepits.fun
 - Demo video: _add link_
 - Program (devnet): [`3Xn8oQCYSfVSmt6QRfJj1TtJL1JpXvB79od3kxncWZy8`](https://explorer.solana.com/address/3Xn8oQCYSfVSmt6QRfJj1TtJL1JpXvB79od3kxncWZy8?cluster=devnet)
 
