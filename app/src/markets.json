@@ -1,0 +1,8 @@
+[
+  { "id": 0, "symbol": "MEME", "name": "Meme coins", "category": "meme-token", "divisor": 1e9 },
+  { "id": 1, "symbol": "AI", "name": "Artificial Intelligence", "category": "artificial-intelligence", "divisor": 1e9 },
+  { "id": 2, "symbol": "AGENTS", "name": "AI Agents", "category": "ai-agents", "divisor": 1e8 },
+  { "id": 3, "symbol": "SOLMEME", "name": "Solana Meme", "category": "solana-meme-coins", "divisor": 1e8 },
+  { "id": 4, "symbol": "DEPIN", "name": "DePIN", "category": "depin", "divisor": 1e9 },
+  { "id": 5, "symbol": "RWA", "name": "Real World Assets", "category": "real-world-assets-rwa", "divisor": 1e10 }
+]

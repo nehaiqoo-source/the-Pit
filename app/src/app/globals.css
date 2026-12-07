@@ -1,0 +1,62 @@
+@import "tailwindcss";
+
+:root {
+  --bg: #f6f7f5;
+  --surface: #ffffff;
+  --surface-2: #eef1ec;
+  --border: #dfe3dc;
+  --text: #111511;
+  --muted: #5b655b;
+  --accent: #15803d;
+  --long: #16a34a;
+  --short: #dc2626;
+  --warn: #b45309;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #090c0a;
+    --surface: #101511;
+    --surface-2: #171e18;
+    --border: #232d24;
+    --text: #e6ebe6;
+    --muted: #8f9b8f;
+    --accent: #4ade80;
+    --long: #4ade80;
+    --short: #f87171;
+    --warn: #fbbf24;
+  }
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-line: var(--border);
+  --color-fg: var(--text);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-long: var(--long);
+  --color-short: var(--short);
+  --color-warn: var(--warn);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-geist-sans), system-ui, sans-serif;
+}
+
+.num {
+  font-variant-numeric: tabular-nums;
+}
+
+.wallet-adapter-button-trigger {
+  background: var(--accent) !important;
+  color: #000 !important;
+  height: 40px !important;
+  border-radius: 10px !important;
+  font-size: 14px !important;
+}

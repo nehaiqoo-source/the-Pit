@@ -1,0 +1,352 @@
+"use client";
+
+import { useState } from "react";
+import dynamic from "next/dynamic";
+import Image from "next/image";
+import { useExchange, type CategoryInfo } from "@/lib/useExchange";
+import { CLUSTER, currentRateDay, positionStats, previewOpen, type MarketView, type PositionView } from "@/lib/perps";
+
+// The wallet button reads browser state, so render it on the client only.
+const WalletButton = dynamic(() => import("@solana/wallet-adapter-react-ui").then((m) => m.WalletMultiButton), { ssr: false });
+
+const usd = (x: number, d = 2) => (Number.isFinite(x) ? `$${x.toLocaleString(undefined, { minimumFractionDigits: d, maximumFractionDigits: d })}` : "–");
+const big = (x: number | null | undefined) =>
+  x == null ? "–" : x >= 1e12 ? `$${(x / 1e12).toFixed(2)}T` : x >= 1e9 ? `$${(x / 1e9).toFixed(2)}B` : `$${(x / 1e6).toFixed(0)}M`;
+const pct = (x: number, d = 2) => `${x >= 0 ? "+" : ""}${x.toFixed(d)}%`;
+const signed = (x: number) => (Math.abs(x) < 0.005 ? usd(0) : x > 0 ? `+${usd(x)}` : `-${usd(-x)}`);
+const age = (s: number) => (s < 60 ? `${s}s` : s < 3600 ? `${Math.floor(s / 60)}m` : `${Math.floor(s / 3600)}h`);
+
+export function Exchange() {
+  const x = useExchange();
+  const [selectedId, setSelectedId] = useState(0);
+  const selected = x.markets.find((m) => m.id === selectedId) ?? x.markets[0];
+
+  return (
+    <div className="mx-auto max-w-6xl px-4 pb-16">
+      <header className="flex flex-wrap items-center gap-3 py-5">
+        <div className="mr-auto">
+          <div className="text-lg font-semibold tracking-tight">Long Tail Perps</div>
+          <div className="text-xs text-muted">Trade crypto narratives, priced by CoinGecko</div>
+        </div>
+        <span className="rounded-full border border-line px-2.5 py-1 text-xs text-muted">Solana {CLUSTER} · test money</span>
+        {x.owner && <Faucet x={x} />}
+        <WalletButton />
+      </header>
+
+      {x.notice && (
+        <div
+          className={`mb-4 flex items-start justify-between gap-3 rounded-xl border px-4 py-3 text-sm ${x.notice.kind === "ok" ? "border-long/40 text-long" : "border-short/40 text-short"}`}
+        >
+          <span>
+            {x.notice.text}
+            {x.notice.sig && <span className="ml-2 font-mono text-xs text-muted">{x.notice.sig.slice(0, 12)}…</span>}
+          </span>
+          <button onClick={() => x.setNotice(null)} className="text-muted" aria-label="Dismiss">×</button>
+        </div>
+      )}
+      {x.loadError && <p className="mb-4 text-sm text-short">Couldn&apos;t load markets: {x.loadError}</p>}
+
+      <div className="grid gap-4 lg:grid-cols-[1fr_340px]">
+        <Markets markets={x.markets} categories={x.categories} now={x.now} selectedId={selected?.id} onSelect={setSelectedId} />
+        {selected && <TradePanel key={selected.id} m={selected} x={x} />}
+      </div>
+
+      <Positions x={x} />
+      <Explainer />
+    </div>
+  );
+}
+
+type X = ReturnType<typeof useExchange>;
+
+function Faucet({ x }: { x: X }) {
+  const wait = x.faucet ? x.faucet.nextAt - x.now : 0;
+  const label = wait > 0 ? `Faucet in ${age(wait)}` : `Get ${x.faucet?.amount.toLocaleString() ?? "10,000"} pUSDC`;
+  return (
+    <button
+      onClick={x.claimFaucet}
+      disabled={wait > 0 || x.busy !== null}
+      className="h-10 rounded-[10px] border border-line px-3 text-sm font-medium hover:border-accent disabled:opacity-50"
+    >
+      {x.busy === "faucet" ? "Claiming…" : label}
+    </button>
+  );
+}
+
+function Markets({
+  markets, categories, now, selectedId, onSelect,
+}: {
+  markets: MarketView[];
+  categories: Record<string, CategoryInfo>;
+  now: number;
+  selectedId?: number;
+  onSelect: (id: number) => void;
+}) {
+  return (
+    <section className="overflow-hidden rounded-xl border border-line bg-surface">
+      <div className="grid grid-cols-[1.4fr_0.8fr_1fr_0.8fr_1fr] gap-2 border-b border-line px-4 py-2 text-xs text-muted max-md:hidden">
+        <span>Market</span>
+        <span className="text-right">Index</span>
+        <span className="text-right">CoinGecko market cap</span>
+        <span className="text-right">Funding /1h</span>
+        <span className="text-right">Longs vs shorts</span>
+      </div>
+      {markets.length === 0 && <p className="px-4 py-6 text-sm text-muted">Loading markets…</p>}
+      {markets.map((m) => {
+        const c = categories[m.def.category];
+        const rate1h = (currentRateDay(m) / 24) * 100;
+        const total = m.longOi + m.shortOi;
+        const longShare = total ? (m.longOi / total) * 100 : 50;
+        const stale = now - m.updatedAt > m.maxStaleness;
+        return (
+          <button
+            key={m.id}
+            onClick={() => onSelect(m.id)}
+            className={`grid w-full grid-cols-[1.4fr_0.8fr_1fr_0.8fr_1fr] items-center gap-2 border-b border-line px-4 py-3 text-left text-sm last:border-0 hover:bg-surface-2 max-md:grid-cols-2 ${selectedId === m.id ? "bg-surface-2" : ""}`}
+          >
+            <span className="flex items-center gap-2">
+              <span className="flex -space-x-1.5">
+                {c?.top3.map((src) => (
+                  <Image key={src} src={src} alt="" width={18} height={18} unoptimized className="rounded-full ring-2 ring-surface" />
+                ))}
+              </span>
+              <span>
+                <span className="font-semibold">{m.def.symbol}</span>
+                <span className="block text-xs text-muted">{m.def.name}</span>
+              </span>
+            </span>
+            <span className="num text-right">
+              {m.index.toFixed(3)}
+              <span className={`block text-xs ${stale ? "text-warn" : "text-muted"}`}>{stale ? "stale" : `${age(Math.max(0, now - m.updatedAt))} ago`}</span>
+            </span>
+            <span className="num text-right max-md:hidden">
+              {big(c?.marketCap ?? m.index * m.def.divisor)}
+              {c?.change24h != null && <span className={`block text-xs ${c.change24h >= 0 ? "text-long" : "text-short"}`}>{pct(c.change24h)} 24h</span>}
+            </span>
+            <span className={`num text-right max-md:hidden ${rate1h > 0 ? "text-short" : rate1h < 0 ? "text-long" : "text-muted"}`}>
+              {pct(rate1h, 4)}
+              <span className="block text-xs text-muted">{rate1h > 0 ? "longs pay" : rate1h < 0 ? "shorts pay" : "balanced"}</span>
+            </span>
+            <span className="max-md:hidden">
+              <span className="flex h-1.5 overflow-hidden rounded-full bg-short/60">
+                <span className="bg-long" style={{ width: `${longShare}%` }} />
+              </span>
+              <span className="num mt-1 flex justify-between text-xs text-muted">
+                <span>{usd(m.longOi * m.index, 0)}</span>
+                <span>{usd(m.shortOi * m.index, 0)}</span>
+              </span>
+            </span>
+          </button>
+        );
+      })}
+    </section>
+  );
+}
+
+function TradePanel({ m, x }: { m: MarketView; x: X }) {
+  const [side, setSide] = useState<1 | -1>(1);
+  const [amount, setAmount] = useState("100");
+  const [leverage, setLeverage] = useState(3);
+  const collateral = Number(amount) || 0;
+  const existing = x.positions.find((p) => p.market.id === m.id);
+  const pv = previewOpen(m, side, collateral, leverage, existing);
+  const rate1h = (currentRateDay(m) / 24) * 100 * side;
+  const stale = x.now - m.updatedAt > m.maxStaleness;
+
+  let blocker: string | undefined;
+  if (!x.owner) blocker = "Connect a wallet to trade";
+  else if (x.usdc === 0) blocker = "Get test pUSDC from the faucet first";
+  else if (x.usdc != null && collateral > x.usdc) blocker = "Not enough pUSDC";
+  else if (stale) blocker = "Index is stale; waiting for the oracle";
+  else if (!pv.ok) blocker = pv.reason;
+  const lowSol = x.sol != null && x.sol < 0.01;
+
+  return (
+    <section className="rounded-xl border border-line bg-surface p-4">
+      <div className="flex items-baseline justify-between">
+        <h2 className="font-semibold">{m.def.symbol}-PERP</h2>
+        <span className="num text-sm text-muted">index {m.index.toFixed(3)}</span>
+      </div>
+      <div className="mt-3 grid grid-cols-2 gap-1 rounded-lg bg-surface-2 p-1 text-sm font-semibold">
+        <button onClick={() => setSide(1)} className={`rounded-md py-2 ${side > 0 ? "bg-long text-black" : "text-muted"}`}>Long</button>
+        <button onClick={() => setSide(-1)} className={`rounded-md py-2 ${side < 0 ? "bg-short text-black" : "text-muted"}`}>Short</button>
+      </div>
+
+      <label className="mt-4 block text-xs text-muted" htmlFor="amount">Margin (pUSDC)</label>
+      <div className="mt-1 flex items-center rounded-lg border border-line bg-bg focus-within:border-accent">
+        <input
+          id="amount"
+          inputMode="decimal"
+          value={amount}
+          onChange={(e) => setAmount(e.target.value.replace(/[^0-9.]/g, ""))}
+          className="num min-w-0 flex-1 bg-transparent px-3 py-2.5 outline-none"
+        />
+        {x.usdc != null && (
+          <button onClick={() => setAmount(String(Math.floor(x.usdc! * 100) / 100))} className="px-3 text-xs text-muted hover:text-fg">
+            Max {x.usdc.toLocaleString(undefined, { maximumFractionDigits: 0 })}
+          </button>
+        )}
+      </div>
+
+      <div className="mt-4 flex justify-between text-xs text-muted">
+        <label htmlFor="lev">Leverage</label>
+        <span className="num font-semibold text-fg">{leverage}x</span>
+      </div>
+      <input
+        id="lev"
+        type="range"
+        min={1}
+        max={m.maxLeverage}
+        step={0.5}
+        value={leverage}
+        onChange={(e) => setLeverage(Number(e.target.value))}
+        className="mt-2 w-full accent-[var(--accent)]"
+      />
+
+      <dl className="mt-4 space-y-1.5 text-sm">
+        <Row k="Position size" v={usd(pv.notional)} />
+        <Row k="Est. entry price" v={pv.fill.toFixed(4)} />
+        <Row k="Fee" v={usd(pv.fee)} />
+        <Row k="Liquidation price" v={pv.liqPrice ? pv.liqPrice.toFixed(4) : "–"} />
+        <Row
+          k="Funding /1h"
+          v={
+            Math.abs(rate1h) < 0.00005 ? (
+              <span className="text-muted">none (balanced)</span>
+            ) : (
+              <span className={rate1h > 0 ? "text-short" : "text-long"}>
+                {rate1h > 0 ? "you pay " : "you earn "}
+                {Math.abs(rate1h).toFixed(4)}%
+              </span>
+            )
+          }
+        />
+      </dl>
+
+      <button
+        disabled={!!blocker || x.busy !== null}
+        onClick={() => x.open(m, side, collateral, leverage)}
+        className={`mt-4 w-full rounded-lg py-3 text-sm font-semibold text-black disabled:opacity-40 ${side > 0 ? "bg-long" : "bg-short"}`}
+      >
+        {x.busy === "open" ? "Confirm in wallet…" : `${side > 0 ? "Long" : "Short"} ${m.def.symbol}`}
+      </button>
+      {blocker && x.owner && <p className="mt-2 text-xs text-muted">{blocker}</p>}
+      {lowSol && (
+        <p className="mt-2 text-xs text-warn">
+          You need a little {CLUSTER} SOL for transaction fees.{" "}
+          <button onClick={x.airdropSol} disabled={x.busy !== null} className="underline">
+            {x.busy === "airdrop" ? "Requesting…" : "Airdrop 1 SOL"}
+          </button>
+          {CLUSTER === "devnet" && (
+            <>
+              {" "}or{" "}
+              <a className="underline" href="https://faucet.solana.com" target="_blank" rel="noopener">use the Solana faucet</a>
+            </>
+          )}
+        </p>
+      )}
+    </section>
+  );
+}
+
+function Row({ k, v }: { k: string; v: React.ReactNode }) {
+  return (
+    <div className="flex justify-between gap-3">
+      <dt className="text-muted">{k}</dt>
+      <dd className="num">{v}</dd>
+    </div>
+  );
+}
+
+function Positions({ x }: { x: X }) {
+  if (!x.owner) return null;
+  return (
+    <section className="mt-6">
+      <h2 className="mb-2 font-semibold">Your positions</h2>
+      {x.positions.length === 0 ? (
+        <p className="rounded-xl border border-line bg-surface px-4 py-6 text-sm text-muted">No open positions.</p>
+      ) : (
+        <div className="overflow-x-auto rounded-xl border border-line bg-surface">
+          <table className="w-full min-w-[760px] text-sm">
+            <thead className="text-xs text-muted">
+              <tr className="border-b border-line">
+                {["Market", "Size", "Entry", "Index", "PnL", "Funding", "Margin", "Liq. price", ""].map((h) => (
+                  <th key={h} className="px-3 py-2 text-right font-normal first:text-left">{h}</th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {x.positions.map((p) => (
+                <PositionRow key={p.key.toBase58()} p={p} x={x} />
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </section>
+  );
+}
+
+function PositionRow({ p, x }: { p: PositionView; x: X }) {
+  const s = positionStats(p, x.now);
+  const long = p.size > 0;
+  const pnlPct = (s.pnl / p.collateral) * 100;
+  return (
+    <tr className="num border-b border-line last:border-0">
+      <td className="px-3 py-3">
+        <span className="font-semibold">{p.market.def.symbol}</span>{" "}
+        <span className={long ? "text-long" : "text-short"}>{long ? "Long" : "Short"} {s.leverage.toFixed(1)}x</span>
+      </td>
+      <td className="px-3 text-right">{usd(s.notional)}</td>
+      <td className="px-3 text-right">{p.entry.toFixed(4)}</td>
+      <td className="px-3 text-right">{p.market.index.toFixed(4)}</td>
+      <td className={`px-3 text-right ${s.pnl >= 0 ? "text-long" : "text-short"}`}>
+        {signed(s.pnl)} <span className="text-xs">({pct(pnlPct, 1)})</span>
+      </td>
+      <td className={`px-3 text-right ${s.funding > 0 ? "text-short" : "text-long"}`}>{signed(-s.funding)}</td>
+      <td className="px-3 text-right">
+        {usd(p.collateral)}
+        <button
+          onClick={() => x.deposit(p, 100)}
+          disabled={x.busy !== null}
+          className="ml-2 rounded border border-line px-1.5 text-xs text-muted hover:text-fg"
+          title="Add 100 pUSDC margin"
+        >
+          +100
+        </button>
+      </td>
+      <td className="px-3 text-right">{s.liqPrice ? s.liqPrice.toFixed(4) : "–"}</td>
+      <td className="px-3 text-right">
+        <button
+          onClick={() => x.close(p)}
+          disabled={x.busy !== null}
+          className="rounded-md border border-line px-3 py-1.5 text-xs font-medium hover:border-accent disabled:opacity-50"
+        >
+          {x.busy === `close-${p.market.id}` ? "Closing…" : "Close"}
+        </button>
+      </td>
+    </tr>
+  );
+}
+
+function Explainer() {
+  return (
+    <section className="mt-10 grid gap-4 text-sm text-muted md:grid-cols-3">
+      <div>
+        <h3 className="mb-1 font-semibold text-fg">What you&apos;re trading</h3>
+        Each market tracks a whole crypto narrative, not one coin. MEME&apos;s index is the total market cap of all meme coins on
+        CoinGecko in billions of dollars. If memes pump, MEME goes up.
+      </div>
+      <div>
+        <h3 className="mb-1 font-semibold text-fg">How the price is set</h3>
+        A keeper reads CoinGecko&apos;s category data and writes it on-chain. Trades fill at that index plus a small premium
+        when one side is crowded, and the crowded side pays funding to the other. That makes the market a live prediction.
+      </div>
+      <div>
+        <h3 className="mb-1 font-semibold text-fg">Test money only</h3>
+        Positions are settled in pUSDC, a test token with no value that anyone can claim from the faucet once a day. The
+        program runs on Solana {CLUSTER}.
+      </div>
+    </section>
+  );
+}

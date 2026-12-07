@@ -1,0 +1,27 @@
+{
+  "license": "ISC",
+  "scripts": {
+    "lint:fix": "prettier */*.js \"*/**/*{.js,.ts}\" -w",
+    "lint": "prettier */*.js \"*/**/*{.js,.ts}\" --check",
+    "setup": "node --env-file-if-exists=.env.local scripts/setup.ts",
+    "keeper": "node --env-file-if-exists=.env.local scripts/keeper.ts",
+    "test:program": "anchor build && cargo test -p long-tail-perps",
+    "sync-idl": "mkdir -p app/src/idl && cp target/idl/long_tail_perps.json target/types/long_tail_perps.ts app/src/idl/",
+    "build:devnet": "cargo build-sbf --tools-version v1.57 --arch v3 --manifest-path programs/long-tail-perps/Cargo.toml",
+    "smoke": "node --env-file-if-exists=.env.local scripts/smoke.ts"
+  },
+  "dependencies": {
+    "@anchor-lang/core": "^1.0.2"
+  },
+  "devDependencies": {
+    "chai": "^4.3.4",
+    "mocha": "^9.0.3",
+    "ts-mocha": "^10.0.0",
+    "@types/bn.js": "^5.1.0",
+    "@types/chai": "^4.3.0",
+    "@types/mocha": "^9.0.0",
+    "typescript": "^5.7.3",
+    "prettier": "^2.6.2"
+  },
+  "type": "module"
+}

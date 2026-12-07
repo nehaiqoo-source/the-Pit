@@ -1,0 +1,21 @@
+[toolchain]
+package_manager = "npm"
+
+[features]
+resolution = true
+skip-lint = false
+
+[programs.localnet]
+long_tail_perps = "3Xn8oQCYSfVSmt6QRfJj1TtJL1JpXvB79od3kxncWZy8"
+
+[programs.devnet]
+long_tail_perps = "3Xn8oQCYSfVSmt6QRfJj1TtJL1JpXvB79od3kxncWZy8"
+
+[provider]
+cluster = "localnet"
+wallet = "~/.config/solana/id.json"
+
+[scripts]
+test = "cargo test"
+
+[hooks]
