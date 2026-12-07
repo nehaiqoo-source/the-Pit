@@ -2,11 +2,13 @@
 // as index prices. Run continuously (npm run keeper) or once (npm run keeper -- --once).
 //   RPC_URL, KEEPER_KEYPAIR_JSON (or .keys/keeper.json), COINGECKO_API_KEY
 //   KEEPER_INTERVAL  seconds between updates (default 60)
+//   KEEPER_DURATION  stop after this many seconds (default: run forever); used by GitHub Actions
 
 import { BN, web3, markets, program, pdas, keeperKeypair, categoryMarketCaps, indexPrice, RPC_URL } from "./lib.ts";
 
 const once = process.argv.includes("--once");
 const interval = Number(process.env.KEEPER_INTERVAL ?? 60) * 1000;
+const deadline = process.env.KEEPER_DURATION ? Date.now() + Number(process.env.KEEPER_DURATION) * 1000 : Infinity;
 
 const keeper = keeperKeypair();
 const p = program(keeper);
@@ -48,4 +50,4 @@ do {
     if (once) process.exit(1);
   }
   if (!once) await new Promise((r) => setTimeout(r, interval));
-} while (!once);
+} while (!once && Date.now() + interval < deadline);

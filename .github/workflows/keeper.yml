@@ -1,11 +1,16 @@
-# Pushes CoinGecko category indexes to the devnet program every ~5 minutes.
+# Pushes CoinGecko category indexes to the devnet program.
 # Secrets: COINGECKO_API_KEY, KEEPER_KEYPAIR_JSON (the keeper's secret key as a JSON array).
-# GitHub may delay scheduled runs; the program stops trading if prices are older than 2 hours.
+#
+# GitHub's cron is often late or skipped, so each run keeps the keeper going for
+# ~5h45m (updating every 3 minutes) instead of doing one update. The schedule only
+# needs to start a run now and then: the concurrency group queues the next run
+# behind the current one, so it takes over as soon as the current one ends.
+# The program stops trading if prices are older than 2 hours.
 name: keeper
 
 on:
   schedule:
-    - cron: "*/5 * * * *"
+    - cron: "*/30 * * * *"
   workflow_dispatch:
 
 concurrency:
@@ -18,7 +23,7 @@ permissions:
 jobs:
   update:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 355
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -26,8 +31,10 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci --ignore-scripts
-      - run: node scripts/keeper.ts --once
+      - run: node scripts/keeper.ts
         env:
           RPC_URL: https://api.devnet.solana.com
+          KEEPER_INTERVAL: "180"
+          KEEPER_DURATION: "20700"
           COINGECKO_API_KEY: ${{ secrets.COINGECKO_API_KEY }}
           KEEPER_KEYPAIR_JSON: ${{ secrets.KEEPER_KEYPAIR_JSON }}

@@ -29,7 +29,7 @@ Everything settles in **Chips** (symbol `CHIPS`), play money minted by the progr
 
 | Endpoint | Used for |
 |---|---|
-| `GET /coins/categories` | Oracle: category market caps become on-chain index prices (keeper, every minute locally / 5 min on GitHub Actions) |
+| `GET /coins/categories` | Oracle: category market caps become on-chain index prices (keeper, every minute locally / every 3 min on GitHub Actions) |
 | `GET /coins/categories` | App: each market's live market cap, 24h change and its top 3 coins' icons (server route, key stays private) |
 | `GET /coins/categories` | Setup: initial price of each market |
 
