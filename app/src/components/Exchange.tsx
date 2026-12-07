@@ -46,6 +46,8 @@ export function Exchange() {
       )}
       {x.loadError && <p className="mb-4 text-sm text-short">Couldn&apos;t load markets: {x.loadError}</p>}
 
+      <HowToPlay x={x} />
+
       <div className="grid gap-4 lg:grid-cols-[1fr_340px]">
         <Markets markets={x.markets} categories={x.categories} now={x.now} selectedId={selected?.id} onSelect={setSelectedId} />
         {selected && <TradePanel key={selected.id} m={selected} x={x} />}
@@ -112,7 +114,7 @@ function Markets({
               </span>
               <span>
                 <span className="font-semibold">{m.def.symbol}</span>
-                <span className="block text-xs text-muted">{m.def.name}</span>
+                <span className="block text-xs text-muted">{m.def.question}</span>
               </span>
             </span>
             <span className="num text-right">
@@ -164,15 +166,27 @@ function TradePanel({ m, x }: { m: MarketView; x: X }) {
   return (
     <section className="rounded-xl border border-line bg-surface p-4">
       <div className="flex items-baseline justify-between">
-        <h2 className="font-semibold">{m.def.symbol}-PERP</h2>
-        <span className="num text-sm text-muted">index {m.index.toFixed(3)}</span>
+        <h2 className="font-semibold">{m.def.name}</h2>
+        <span className="text-xs text-muted">{m.def.symbol}-PERP</span>
       </div>
+      <p className="mt-1 text-base font-semibold">{m.def.question}</p>
+      <p className="mt-1 text-xs text-muted">{m.def.blurb}</p>
+      <p className="mt-2 rounded-lg bg-surface-2 px-3 py-2 text-xs text-muted">
+        Price <span className="num font-semibold text-fg">{m.index.toFixed(3)}</span> = {big(m.index * m.def.divisor)} total market
+        cap on CoinGecko. It moves when the whole category moves.
+      </p>
       <div className="mt-3 grid grid-cols-2 gap-1 rounded-lg bg-surface-2 p-1 text-sm font-semibold">
-        <button onClick={() => setSide(1)} className={`rounded-md py-2 ${side > 0 ? "bg-long text-black" : "text-muted"}`}>Long</button>
-        <button onClick={() => setSide(-1)} className={`rounded-md py-2 ${side < 0 ? "bg-short text-black" : "text-muted"}`}>Short</button>
+        <button onClick={() => setSide(1)} className={`rounded-md py-2 ${side > 0 ? "bg-long text-black" : "text-muted"}`}>
+          Long
+          <span className="block text-[11px] font-normal">yes, it grows</span>
+        </button>
+        <button onClick={() => setSide(-1)} className={`rounded-md py-2 ${side < 0 ? "bg-short text-black" : "text-muted"}`}>
+          Short
+          <span className="block text-[11px] font-normal">no, it shrinks</span>
+        </button>
       </div>
 
-      <label className="mt-4 block text-xs text-muted" htmlFor="amount">Margin (chips)</label>
+      <label className="mt-4 block text-xs text-muted" htmlFor="amount">Chips to put in (your margin, the most you can lose)</label>
       <div className="mt-1 flex items-center rounded-lg border border-line bg-bg focus-within:border-accent">
         <input
           id="amount"
@@ -189,7 +203,7 @@ function TradePanel({ m, x }: { m: MarketView; x: X }) {
       </div>
 
       <div className="mt-4 flex justify-between text-xs text-muted">
-        <label htmlFor="lev">Leverage</label>
+        <label htmlFor="lev">Leverage (multiplies wins and losses)</label>
         <span className="num font-semibold text-fg">{leverage}x</span>
       </div>
       <input
@@ -202,6 +216,8 @@ function TradePanel({ m, x }: { m: MarketView; x: X }) {
         onChange={(e) => setLeverage(Number(e.target.value))}
         className="mt-2 w-full accent-[var(--accent)]"
       />
+
+      {pv.ok && collateral > 0 && <Outcome m={m} side={side} notional={pv.notional} collateral={collateral} liq={pv.liqPrice} />}
 
       <dl className="mt-4 space-y-1.5 text-sm">
         <Row k="Position size" v={usd(pv.notional)} />
@@ -228,7 +244,7 @@ function TradePanel({ m, x }: { m: MarketView; x: X }) {
         onClick={() => x.open(m, side, collateral, leverage)}
         className={`mt-4 w-full rounded-lg py-3 text-sm font-semibold text-black disabled:opacity-40 ${side > 0 ? "bg-long" : "bg-short"}`}
       >
-        {x.busy === "open" ? "Confirm in wallet…" : `${side > 0 ? "Long" : "Short"} ${m.def.symbol}`}
+        {x.busy === "open" ? "Confirm in wallet…" : `${side > 0 ? "Long" : "Short"} ${m.def.symbol} with ${collateral.toLocaleString()} chips`}
       </button>
       {blocker && x.owner && <p className="mt-2 text-xs text-muted">{blocker}</p>}
       {lowSol && (
@@ -245,6 +261,64 @@ function TradePanel({ m, x }: { m: MarketView; x: X }) {
           )}
         </p>
       )}
+    </section>
+  );
+}
+
+function Outcome({ m, side, notional, collateral, liq }: { m: MarketView; side: 1 | -1; notional: number; collateral: number; liq: number | null | undefined }) {
+  // A 10% move in the index changes the position's value by about 10% of its size.
+  const swing = notional * 0.1;
+  const up = side * swing;
+  const liqMove = liq ? ((liq - m.index) / m.index) * 100 : null;
+  const line = (label: string, v: number) => (
+    <div className="flex justify-between">
+      <span>{label}</span>
+      <span className={`num font-semibold ${v >= 0 ? "text-long" : "text-short"}`}>
+        {v >= 0 ? "win" : "lose"} ~{usd(Math.abs(v), 0)} ({pct((v / collateral) * 100, 0)})
+      </span>
+    </div>
+  );
+  return (
+    <div className="mt-4 space-y-1 rounded-lg border border-line px-3 py-2 text-xs text-muted">
+      {line(`If ${m.def.symbol} goes up 10%`, up)}
+      {line(`If ${m.def.symbol} goes down 10%`, -up)}
+      {liqMove != null && (
+        <div className="pt-1">
+          If it {liqMove < 0 ? "falls" : "rises"} about {Math.abs(liqMove).toFixed(0)}%, the position is closed and you lose the {collateral.toLocaleString()} chips.
+        </div>
+      )}
+    </div>
+  );
+}
+
+function HowToPlay({ x }: { x: X }) {
+  const steps = [
+    { t: "Connect a wallet", d: `Phantom, Solflare or Backpack, switched to ${CLUSTER}.`, done: !!x.owner },
+    { t: "Grab free chips", d: "10,000 play chips, once a day. Button at the top right.", done: (x.usdc ?? 0) > 0 || x.positions.length > 0 },
+    { t: "Pick a narrative and call it", d: "Long if you think the category grows, Short if you think it shrinks.", done: x.positions.length > 0 },
+    { t: "Close when you like", d: "Your chips come back plus your win, or minus your loss.", done: false },
+  ];
+  const current = steps.findIndex((s) => !s.done);
+  return (
+    <section className="mb-4 rounded-xl border border-line bg-surface p-4">
+      <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
+        <h2 className="font-semibold">How to play</h2>
+        <span className="text-xs text-muted">
+          Bet on whole crypto trends, not single coins. Prices come from CoinGecko. Chips are free and have no value.
+        </span>
+      </div>
+      <ol className="grid gap-2 text-sm sm:grid-cols-2 lg:grid-cols-4">
+        {steps.map((s, i) => (
+          <li
+            key={s.t}
+            className={`rounded-lg border px-3 py-2 ${i === current ? "border-accent" : "border-line"} ${s.done ? "opacity-60" : ""}`}
+          >
+            <span className="num mr-1.5 text-xs text-muted">{s.done ? "✓" : i + 1}</span>
+            <span className="font-medium">{s.t}</span>
+            <span className="mt-0.5 block text-xs text-muted">{s.d}</span>
+          </li>
+        ))}
+      </ol>
     </section>
   );
 }
@@ -339,8 +413,9 @@ function Explainer() {
       </div>
       <div>
         <h3 className="mb-1 font-semibold text-fg">How the price is set</h3>
-        A keeper reads CoinGecko&apos;s category data and writes it on-chain. Trades fill at that index plus a small premium
-        when one side is crowded, and the crowded side pays funding to the other. That makes the market a live prediction.
+        Every few minutes a keeper reads CoinGecko&apos;s category market caps and writes them on-chain. If most players bet the
+        same way, that side pays a small hourly fee (funding) to the other side, so a crowded bet costs more to hold. There is
+        no expiry: you keep your call as long as you like.
       </div>
       <div>
         <h3 className="mb-1 font-semibold text-fg">Chips, not money</h3>

@@ -1,8 +1,32 @@
 [
-  { "id": 0, "symbol": "MEME", "name": "Meme coins", "category": "meme-token", "divisor": 1e9 },
-  { "id": 1, "symbol": "AI", "name": "Artificial Intelligence", "category": "artificial-intelligence", "divisor": 1e9 },
-  { "id": 2, "symbol": "AGENTS", "name": "AI Agents", "category": "ai-agents", "divisor": 1e8 },
-  { "id": 3, "symbol": "SOLMEME", "name": "Solana Meme", "category": "solana-meme-coins", "divisor": 1e8 },
-  { "id": 4, "symbol": "DEPIN", "name": "DePIN", "category": "depin", "divisor": 1e9 },
-  { "id": 5, "symbol": "RWA", "name": "Real World Assets", "category": "real-world-assets-rwa", "divisor": 1e10 }
+  {
+    "id": 0, "symbol": "MEME", "name": "Meme coins", "category": "meme-token", "divisor": 1e9,
+    "question": "Will meme coins keep pumping?",
+    "blurb": "Every meme coin on CoinGecko added together: dog coins, frog coins, cat coins and the rest."
+  },
+  {
+    "id": 1, "symbol": "AI", "name": "Artificial Intelligence", "category": "artificial-intelligence", "divisor": 1e9,
+    "question": "Is the AI crypto trade still on?",
+    "blurb": "Tokens of projects that build AI, compute for AI, or data for AI."
+  },
+  {
+    "id": 2, "symbol": "AGENTS", "name": "AI Agents", "category": "ai-agents", "divisor": 1e8,
+    "question": "Will AI agent tokens come back?",
+    "blurb": "Tokens of autonomous AI agents and the platforms that launch them. Small, fast and wild."
+  },
+  {
+    "id": 3, "symbol": "SOLMEME", "name": "Solana memes", "category": "solana-meme-coins", "divisor": 1e8,
+    "question": "Are Solana memes still the place to be?",
+    "blurb": "Only the meme coins that live on Solana. The degen corner of the degen corner."
+  },
+  {
+    "id": 4, "symbol": "DEPIN", "name": "DePIN", "category": "depin", "divisor": 1e9,
+    "question": "Will real-world crypto networks catch on?",
+    "blurb": "Decentralized physical infrastructure: crypto networks for wireless, storage, GPUs, maps and sensors."
+  },
+  {
+    "id": 5, "symbol": "RWA", "name": "Real-world assets", "category": "real-world-assets-rwa", "divisor": 1e10,
+    "question": "Will Wall Street keep moving on-chain?",
+    "blurb": "Tokens that bring real things on-chain: treasuries, credit, real estate, gold."
+  }
 ]
